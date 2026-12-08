@@ -10,6 +10,7 @@ from app.rag.import_.config import ITEM_NAME_CHUNKS_TOP_K
 from app.shared.runtime.load_prompt import load_prompt
 from app.shared.runtime.logger import logger
 from app.infra.vectorstore.milvus_gateway import milvus_gateway
+from app.shared.utils.escape_milvus_string_utils import escape_milvus_string
 from pymilvus import DataType, MilvusClient
 def validate_and_get_data(state: ImportGraphState) -> tuple[str, list[dict[str, Any]]]:
     file_title: str = state.get("file_title")
@@ -96,7 +97,7 @@ def insert_item_name_collection(item_name, dense_vector, sparse_vector, file_tit
     milvus_client = milvus_gateway.client()
     result = milvus_client.delete(
         collection_name = milvus_gateway.item_name_collection,
-        filter = f"(file_title == '{file_title}')"
+        filter = f'(file_title == "{escape_milvus_string(file_title)}")'
     )
     logger.info(f"已经删除，结果:{result.get('delete_count')}")
     data:dict = {

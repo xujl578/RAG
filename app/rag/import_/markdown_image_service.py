@@ -242,8 +242,8 @@ def enrich_markdown_images(state: ImportGraphState) -> ImportGraphState:
     4. 替换 Markdown 图片地址并回写 md_content
     """
     md_content, md_path_obj, images_path_obj = validates_and_get_data(state)
-    # md没有图片, 直接返回
-    if not list(images_path_obj.iterdir()):
+    # 没有images目录或md没有图片, 直接返回
+    if not images_path_obj.is_dir() or not list(images_path_obj.iterdir()):
         logger.info(f"md文件中{md_path_obj}没有图片, 不需要生成图片说明")
         return state
     images_info_list: list[tuple[str,Path,tuple[str,str]]] = scan_images_info(images_path_obj, md_content)

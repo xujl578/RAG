@@ -264,9 +264,8 @@ def parse_pdf_to_markdown(state: ImportGraphState) -> ImportGraphState:
     md_path = download_and_extract_md(full_zip_url, local_dir_obj, pdf_path_obj.stem)
     state["md_path"] = md_path
 
-    # ===== [修改2] 读取 Markdown 正文回写到 state，供后续节点使用 =====
-    # state["md_content"] = Path(md_path).read_text(encoding="utf-8")
-    # state["local_dir"] = str(local_dir_obj)
-    # ===== [修改2] 结束 =====
+    # 读取 Markdown 正文回写到 state，供后续节点使用
+    state["md_content"] = Path(md_path).read_text(encoding="utf-8")
+    state["local_dir"] = str(local_dir_obj)
 
     return state

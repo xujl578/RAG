@@ -1,6 +1,7 @@
 """
 工具模块，负责提供 embedding 相关的辅助能力。
 """
+import torch
 from pymilvus.model.hybrid import BGEM3EmbeddingFunction
 
 from app.shared.config.embedding_config import embedding_config
@@ -40,6 +41,9 @@ def get_bge_m3_ef() -> BGEM3EmbeddingFunction:
     )
 
     try:
+        # 防御性加固：显式限制 torch 单线程。OMP_NUM_THREADS=1 已在 app/__init__.py 中设置，
+        # 此处兜底防止其他库在运行期改写线程配置，导致多线程 OpenMP 算子原生崩溃（0xC0000005）回归
+        torch.set_num_threads(1)
         # 初始化 BGE-M3 模型，开启原生 L2 归一化（适配 Milvus IP 内积检索）
         _bge_m3_ef = BGEM3EmbeddingFunction(
             model_name=model_name,

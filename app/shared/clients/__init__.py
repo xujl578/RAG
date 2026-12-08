@@ -14,6 +14,7 @@ from app.shared.clients.mongo_history_utils import (
     save_chat_message,
     update_message_item_names,
 )
+import time
 
 __all__ = [
     "create_hybrid_search_requests",

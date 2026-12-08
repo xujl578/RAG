@@ -3,6 +3,7 @@ from typing import Any
 from app.infra.vectorstore.milvus_gateway import milvus_gateway
 from app.process.import_.agent.state import ImportGraphState
 from app.shared.runtime.logger import logger
+from app.shared.utils.escape_milvus_string_utils import escape_milvus_string
 
 from pymilvus import DataType, MilvusClient
 
@@ -16,11 +17,11 @@ def validate_and_get_chunks(state: ImportGraphState) -> list[dict[str, Any]]:
     return embedding_content
 
 
-def prepared_item_name_collection():
+def prepared_chunks_collection():
     milvus_client: MilvusClient= milvus_gateway.client()
     has :bool = milvus_client.has_collection(collection_name = milvus_gateway.chunks_collection)
     if has:
-        logger.info(f"主体名称集合{milvus_gateway.chunks_collection}已存在")
+        logger.info(f"切块集合{milvus_gateway.chunks_collection}已存在")
         milvus_client.load_collection(collection_name=milvus_gateway.chunks_collection)
         return
     schema = milvus_client.create_schema(
@@ -70,7 +71,7 @@ def insert_or_update_embeddings_content(embeddings_content: list[dict[str, Any]]
     milvus_client: MilvusClient = milvus_gateway.client()
     delete_result = milvus_client.delete(
         collection_name=milvus_gateway.chunks_collection,
-        filter=f"file_title == '{file_title}'"
+        filter=f'file_title == "{escape_milvus_string(file_title)}"'
     )
     delete_count = delete_result.get("delete_count",0)
     logger.info(f"已删除{file_title}下 {delete_count} 条数据，准备插入新数据")
@@ -94,7 +95,7 @@ def index_chunks(state: ImportGraphState) -> ImportGraphState:
     4. 回写 chunk_id 等入库结果
     """
     embeddings_content = validate_and_get_chunks(state)
-    prepared_item_name_collection()
+    prepared_chunks_collection()
     insert_or_update_embeddings_content(embeddings_content)
 
     return state
